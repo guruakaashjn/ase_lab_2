@@ -1,0 +1,70 @@
+{
+  "config": {
+    "suite": "bench",
+    "policy": "full_replay",
+    "policy_options": "{}",
+    "memory": "none",
+    "memory_options": "{}",
+    "loop": "react_explicit",
+    "loop_options": "{}",
+    "model": "openai.gpt-6-luna",
+    "runs": 1,
+    "limit": null,
+    "tasks": "bench01_to_str_none",
+    "max_steps": 30,
+    "max_prompt_tokens": 400000,
+    "context_limit": null,
+    "cache_mode": "off",
+    "cache_salt": "cb2e94f2|run1",
+    "out": "task4_agent_types/results/react_smoke.json",
+    "run_dir": "task4_agent_types/logs/react_smoke",
+    "extra_modules": "task4_agent_types/loops.py"
+  },
+  "summary": {
+    "label": "bench_full_replay_none_react_explicit",
+    "tasks": 1,
+    "runs": 1,
+    "rows": 1,
+    "finished": true,
+    "success_rate": 1.0,
+    "total_prompt_tokens": 19951,
+    "total_completion_tokens": 764,
+    "mean_steps": 6.0,
+    "wall_clock_s": 20.4,
+    "calls": 6,
+    "cache_hits": 0
+  },
+  "rows": [
+    {
+      "task_id": "bench01_to_str_none",
+      "steps": 6,
+      "stop_reason": "submitted",
+      "submitted": "Fixed `to_str` in `src/lumen/util/text.py` so `None` converts to an empty string while other values continue to use normal string conversion. This fixes the shared behavior used by the to_text transforms. Verified with `./run_checks.sh`: 90 passed, 2 deselected, and lint passed.",
+      "wall_clock_s": 19.88,
+      "peak_context_tokens": 4968,
+      "prompt_tokens": 19951,
+      "completion_tokens": 764,
+      "cached_prompt_tokens": 14448,
+      "calls": 6,
+      "cache_hits": 0,
+      "tool_calls": 11,
+      "tool_errors": 0,
+      "policy_stats": {},
+      "memory_stats": {},
+      "check": {
+        "success": true,
+        "hidden_ok": true,
+        "project_tests_ok": true,
+        "detail": "........................................................................ [ 80%]\n..................                                                       [100%]\n90 passed, 2 deselected in 0.11s\n"
+      },
+      "success": true,
+      "run": 1,
+      "suite": "bench",
+      "policy": "full_replay",
+      "memory": "none",
+      "loop": "react_explicit",
+      "model": "openai.gpt-6-luna",
+      "order": 1
+    }
+  ]
+}
