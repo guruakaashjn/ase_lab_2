@@ -18,7 +18,7 @@ logs/
 
 !/task3_economics/results/
 !/task3_economics/logs/
-!/task4_economics/results/
-!/task4_economics/logs/
+!/task4_agent_types/results/
+!/task4_agent_types/logs/
 
 .idea/
