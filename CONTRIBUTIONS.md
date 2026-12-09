@@ -12,6 +12,11 @@
 - Compare different policy metrices.
 
 ## Yashas Purushotama - 7393419
+- Task 4: Implemented custom ReAct and Reflexion agent loops for the mini-agent framework.
+- Added token-budget tracking and stopping logic to ensure the Reflexion agent stops when the configured total token budget is reached.
+- Handled edge cases such as empty attempts and budget exhaustion.
+- Tested both custom agents using the benchmark tasks and verified their behaviour under normal and low-token-budget conditions.
+- Debugged and validated the implementation using Python compilation and benchmark runs.
 
 ## Sai Dheeraj Reddy Banda -7399879
 
