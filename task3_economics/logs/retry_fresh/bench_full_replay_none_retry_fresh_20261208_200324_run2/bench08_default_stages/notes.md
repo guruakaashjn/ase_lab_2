@@ -1,1 +1,0 @@
-The default stages 'scale_value' and 'clip_min_score' are not registered in the transformations.

@@ -1,1 +1,0 @@
-There's still a reference to `flatten_record` in the `apply` method of `scale_amount.py`. I'll need to remove the call to `flatten_record` entirely from this method, as it was erroneously retained during the modifications.
