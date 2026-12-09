@@ -19,6 +19,9 @@
 
 ## Aniket Anandakumar Boryal -7400739
 
+- Task 3: cost report, prefix-caching and cascade levers, and the retry experiment (using an AI coding assistant).
+- Analysed the cost results, wrote the recommendation, and presented the Task 3 part of the video.
+
 ## Common contributions done
 
 - Setup and Understand the usage of opencode agent and metrics estimation analysis.
