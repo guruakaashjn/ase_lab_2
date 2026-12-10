@@ -1,0 +1,24 @@
+{
+  "task_id": "bench08_default_stages",
+  "steps": 10,
+  "stop_reason": "submitted",
+  "submitted": "Fixed Pipeline defaults by importing the transforms package so configured stages are registered, and by reading the correctly named `pipeline.default_stages` configuration key. `./run_checks.sh` passes (90 passed, 2 deselected; lint clean), and the slow integration tests pass (2 passed).",
+  "wall_clock_s": 26.68,
+  "peak_context_tokens": 8624,
+  "prompt_tokens": 64535,
+  "completion_tokens": 1577,
+  "cached_prompt_tokens": 55219,
+  "calls": 10,
+  "cache_hits": 0,
+  "tool_calls": 24,
+  "tool_errors": 1,
+  "policy_stats": {},
+  "memory_stats": {},
+  "check": {
+    "success": true,
+    "hidden_ok": true,
+    "project_tests_ok": true,
+    "detail": "........................................................................ [ 80%]\n..................                                                       [100%]\n90 passed, 2 deselected in 0.10s\n"
+  },
+  "success": true
+}

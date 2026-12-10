@@ -1,0 +1,3 @@
+- The `validate_all` function uses `enumerate` to loop through records starting from index 0 but reports the error messages starting from 1 by adding 1 to the index. This causes the reported error messages to be off by one when records are not passed as expected due to previous filtering/processing. 
+- Need to check if records are being modified before reaching `validate_all` or if there are other factors causing this offset in reported index. 
+- Next step will be to inspect the calling functions for `validate_all` to analyze how records are being passed in.

@@ -305,3 +305,36 @@ PYTHON=.venv/bin/python bash task3_economics/run_all.sh
 # recompute all tables from the submitted logs, without the gateway
 uv run python task3_economics/cost_report.py task3_economics/logs --out task3_economics/results
 ```
+
+## Task 4 : agent types (optional)
+
+Move old smoke logs out of `task4_agent_types/logs/` first, then run each loop on `bench` (`--cache-mode off`, `--runs 2`):
+
+```bash
+# ReAct with explicit thought (A)
+uv run python -m mini_agent.runner bench \
+  --loop react_explicit --model openai.gpt-4o-mini \
+  --runs 2 --max-steps 30 --cache-mode off \
+  --extra-modules task4_agent_types/loops.py \
+  --run-dir task4_agent_types/logs/mini_react_explicit \
+  --out task4_agent_types/results/mini_react_explicit.json
+
+# Reflexion (B, 3 attempts sharing the 30-step and 400k-token budget)
+uv run python -m mini_agent.runner bench \
+  --loop reflexion --loop-options '{"attempts": 3}' --model openai.gpt-4o-mini \
+  --runs 2 --max-steps 30 --cache-mode off \
+  --extra-modules task4_agent_types/loops.py \
+  --run-dir task4_agent_types/logs/mini_reflexion \
+  --out task4_agent_types/results/mini_reflexion.json
+
+# Act-only ablation (ReAct with visible reasoning removed)
+uv run python -m mini_agent.runner bench \
+  --loop act_only --model openai.gpt-4o-mini \
+  --runs 2 --max-steps 30 --cache-mode off \
+  --extra-modules task4_agent_types/loops.py \
+  --run-dir task4_agent_types/logs/mini_act_only \
+  --out task4_agent_types/results/mini_act_only.json
+
+# Repeat with --model openai.gpt-6-luna under luna_* folders, then compute costs with Task 3 tooling:
+uv run python task3_economics/cost_report.py task4_agent_types/logs --out task4_agent_types/results/cost_report
+```

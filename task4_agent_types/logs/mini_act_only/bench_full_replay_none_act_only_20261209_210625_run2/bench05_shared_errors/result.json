@@ -1,0 +1,24 @@
+{
+  "task_id": "bench05_shared_errors",
+  "steps": 30,
+  "stop_reason": "max_steps",
+  "submitted": null,
+  "wall_clock_s": 90.37,
+  "peak_context_tokens": 19709,
+  "prompt_tokens": 331127,
+  "completion_tokens": 2300,
+  "cached_prompt_tokens": 310656,
+  "calls": 30,
+  "cache_hits": 0,
+  "tool_calls": 31,
+  "tool_errors": 9,
+  "policy_stats": {},
+  "memory_stats": {},
+  "check": {
+    "success": false,
+    "hidden_ok": false,
+    "project_tests_ok": false,
+    "detail": "rom lumen.core.pipeline import Pipeline\nE     File \"/Users/yashaspk/Desktop/ase_lab_2/task4_agent_types/logs/mini_act_only/bench_full_replay_none_act_only_20261209_210625_run2/workspace_bench05_shared_errors/src/lumen/core/pipeline.py\", line 23\nE       def __init__(self, stages: list | None = None, fail_fast: bool | None = None):\nE   IndentationError: unexpected indent\n=========================== short test summary info ============================\nERROR tests/hidden/test_bench05_shared_errors.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.08s\n"
+  },
+  "success": false
+}

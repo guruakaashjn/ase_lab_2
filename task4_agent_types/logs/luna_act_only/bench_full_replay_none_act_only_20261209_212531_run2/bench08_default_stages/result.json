@@ -1,0 +1,24 @@
+{
+  "task_id": "bench08_default_stages",
+  "steps": 11,
+  "stop_reason": "submitted",
+  "submitted": "Fixed the default pipeline configuration lookup to use `pipeline.default_stages` and ensure transforms are imported/registered when constructing `Pipeline()` without explicit stages. Explicit stage lists remain unchanged. Checks pass: 90 tests and lint; both slow integration tests pass.",
+  "wall_clock_s": 35.62,
+  "peak_context_tokens": 8449,
+  "prompt_tokens": 68968,
+  "completion_tokens": 1937,
+  "cached_prompt_tokens": 59802,
+  "calls": 11,
+  "cache_hits": 0,
+  "tool_calls": 24,
+  "tool_errors": 1,
+  "policy_stats": {},
+  "memory_stats": {},
+  "check": {
+    "success": true,
+    "hidden_ok": true,
+    "project_tests_ok": true,
+    "detail": "........................................................................ [ 80%]\n..................                                                       [100%]\n90 passed, 2 deselected in 0.09s\n"
+  },
+  "success": true
+}

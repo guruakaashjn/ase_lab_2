@@ -53,6 +53,17 @@ def split_thought(arguments: str) -> tuple[str, str]:
 
 class ExplicitReActAgent(Agent):
     """ReAct agent that requires an explicit thought for every tool call."""
+
+    name = "react_explicit"
+
+    def __init__(self, *args, **kwargs):
+        self.max_total_tokens = int(
+            kwargs.pop("max_total_tokens", 400_000)
+        )
+        if self.max_total_tokens < 1:
+            raise ValueError("max_total_tokens must be at least 1")
+        super().__init__(*args, **kwargs)
+
     def before_tool_call(
         self, name: str, arguments: str
     ) -> str | None:
@@ -64,30 +75,38 @@ class ExplicitReActAgent(Agent):
     ) -> None:
         """Allow subclasses to observe a completed tool call."""
         pass
-        
-    def _total_token_budget_exhausted(self) -> bool:
-        """Explicit ReAct has no separate total-token budget."""
-        return False
 
-    name = "react_explicit"
-    
+    def _total_tokens_used(self) -> int:
+        """Return cumulative prompt and completion tokens."""
+        usage = self.llm.usage
+        return usage.prompt_tokens + usage.completion_tokens
+
+    def _total_token_budget_exhausted(self) -> bool:
+        """Check whether the shared total-token budget is exhausted."""
+        return self._total_tokens_used() >= self.max_total_tokens
+
+    use_explicit_thought = True
 
     def run(self, task: dict) -> RunResult:
         started = time.time()
         result = RunResult(task_id=task["id"])
+        self.tools.submitted = None
+
+        system_content = self.system_prompt
+        if self.use_explicit_thought:
+            system_content += (
+                "\nFor every tool call, include a non-empty thought "
+                "argument explaining why you chose the action and "
+                "what you expect to learn or achieve."
+            )
 
         self.messages = [
             Message(
                 role="system",
-                content=(
-                    self.system_prompt
-                    + "\nFor every tool call, include a non-empty thought "
-                    "argument explaining why you chose the action and "
-                    "what you expect to learn or achieve."
-                    ),
-                    kind="system",
-                )
-            ]
+                content=system_content,
+                kind="system",
+            )
+        ]
 
         remembered = self.memory.start_task(task)
         if remembered:
@@ -103,7 +122,11 @@ class ExplicitReActAgent(Agent):
             Message(role="user", content=self.task_prompt(task), kind="task")
         )
 
-        schemas = schemas_with_thought(self.tools)
+        schemas = (
+            schemas_with_thought(self.tools)
+            if self.use_explicit_thought
+            else self.tools.schemas()
+        )
         nudges = 0
 
         for step in range(1, self.max_steps + 1):
@@ -129,6 +152,18 @@ class ExplicitReActAgent(Agent):
 
             if self.context_limit and context_tokens > self.context_limit:
                 result.stop_reason = "context_limit"
+                self.llm.log({
+                    "type": "refused",
+                    "reason": "context_limit",
+                    "tag": f"step{step}",
+                    "context_tokens": context_tokens,
+                    "context_limit": self.context_limit,
+                    "message_tokens": [
+                        {"role": m.role, "kind": m.kind, "tokens": m.tokens}
+                        for m in to_send
+                    ],
+                    "tools_tokens": tools_tokens(schemas),
+                })
                 break
 
             answer = self.llm.chat(
@@ -171,9 +206,13 @@ class ExplicitReActAgent(Agent):
                 arguments = call["function"]["arguments"]
 
                 try:
-                    thought, clean_arguments = split_thought(arguments)
+                    if self.use_explicit_thought:
+                        thought, clean_arguments = split_thought(arguments)
+                    else:
+                        thought, clean_arguments = "", arguments
                     self.before_tool_call(name, clean_arguments)
-                    print(f"[ReAct thought] {thought}", flush=True)
+                    if thought:
+                        print(f"[ReAct thought] {thought}", flush=True)
 
                     tool_result = self.tools.execute(
                         name, clean_arguments
@@ -251,6 +290,51 @@ class ExplicitReActAgent(Agent):
 
 LOOPS[ExplicitReActAgent.name] = ExplicitReActAgent
 
+
+class ActOnlyAgent(ExplicitReActAgent):
+    """Ablation of ExplicitReActAgent with visible reasoning removed."""
+
+    name = "act_only"
+    use_explicit_thought = False
+
+
+LOOPS[ActOnlyAgent.name] = ActOnlyAgent
+
+READ_ONLY_TOOLS = {
+    "list_files",
+    "read_file",
+    "search_code",
+    "notes_read",
+    "notes_write",
+}
+REPRO_FILE = "test_reflexion_repro.py"
+
+
+def _is_repro_pytest_command(command_str: str) -> bool:
+    """Return True when the command runs pytest on the reproduction test."""
+    command = command_str.split()
+    is_pytest = (
+        command[:1] == ["pytest"]
+        or command[:3] == ["python", "-m", "pytest"]
+        or command[:3] == ["python3", "-m", "pytest"]
+    )
+    return is_pytest and REPRO_FILE in command
+
+
+def _is_valid_repro_failure(output: str) -> bool:
+    """Return True when pytest executed a test case that failed (not collection/import)."""
+    if f"FAILED {REPRO_FILE}::" not in output:
+        return False
+    bad_markers = (
+        "ERROR collecting",
+        "ImportError while importing test module",
+        "ModuleNotFoundError",
+        "SyntaxError",
+        "IndentationError",
+    )
+    return not any(marker in output for marker in bad_markers)
+
+
 class ReflexionAgent(ExplicitReActAgent):
     """ReAct agent that learns from failed attempts through self-critique."""
 
@@ -258,10 +342,6 @@ class ReflexionAgent(ExplicitReActAgent):
 
     def __init__(self, *args, **kwargs):
         self.attempts = int(kwargs.pop("attempts", 3))
-        self.max_total_tokens = int(
-            kwargs.pop("max_total_tokens", 400_000)
-        )
-
         max_steps = kwargs.get("max_steps", 30)
 
         if self.attempts < 1:
@@ -270,120 +350,76 @@ class ReflexionAgent(ExplicitReActAgent):
         if self.attempts > max_steps:
             raise ValueError("attempts cannot exceed max_steps")
 
-        if self.max_total_tokens < 1:
-            raise ValueError("max_total_tokens must be at least 1")
-
         super().__init__(*args, **kwargs)
 
-    def _total_tokens_used(self) -> int:
-        """Return cumulative prompt and completion tokens."""
-        usage = self.llm.usage
-        return usage.prompt_tokens + usage.completion_tokens
-
-    def _total_token_budget_exhausted(self) -> bool:
-        """Check whether the shared Reflexion token budget is exhausted."""
-        return self._total_tokens_used() >= self.max_total_tokens
-
-                # Issue-only reproduction protocol state
+        # Issue-only reproduction protocol state
         self._issue_only_active = False
         self._repro_stage = "inactive"
         self._verified_repro_content: bytes | None = None
-        
+
     def before_tool_call(
         self, name: str, arguments: str
     ) -> str | None:
-        """Enforce the issue-only reproduction test sequence."""
+        """Enforce the issue-only reproduction test sequence without blocking exploration."""
 
         if not self._issue_only_active:
             return None
-        
-        if self._repro_stage == "verified" and name == "write_file":
-            data = json.loads(arguments)
 
-            if data.get("path") == "test_reflexion_repro.py":
+        if name in READ_ONLY_TOOLS:
+            return None
+
+        data = json.loads(arguments) if arguments.strip() else {}
+
+        if self._repro_stage == "verified":
+            if name in ("write_file", "edit_file") and data.get("path") == REPRO_FILE:
                 raise ValueError(
-                    "The reproduction test is locked after "
-                    "baseline verification."
+                    "The reproduction test is locked after baseline verification."
                 )
+            return None
+
+        if name == "submit":
+            raise ValueError(
+                "Create and verify test_reflexion_repro.py on the original code before submitting."
+            )
 
         if self._repro_stage == "create":
             if name != "write_file":
                 raise ValueError(
-                    "First, create test_reflexion_repro.py."
+                    "Inspect files or create test_reflexion_repro.py before editing source code."
                 )
-
-            data = json.loads(arguments)
-
-            if data.get("path") != "test_reflexion_repro.py":
+            if data.get("path") != REPRO_FILE:
                 raise ValueError(
-                    "Create test_reflexion_repro.py in the repository root."
+                    "Create test_reflexion_repro.py in the repository root before editing source code."
                 )
-            reproduction = self.tools.root / "test_reflexion_repro.py"
-
+            reproduction = self.tools.root / REPRO_FILE
             if reproduction.exists():
                 raise ValueError(
-                    "test_reflexion_repro.py already exists. "
-                    "Do not overwrite an existing file."
+                    "test_reflexion_repro.py already exists. Do not overwrite an existing file."
                 )
 
         elif self._repro_stage == "baseline":
-            if name != "run_command":
+            if name != "run_command" or not _is_repro_pytest_command(data.get("command", "")):
                 raise ValueError(
-                    "Run the reproduction test before any other tool."
-                )
-
-            data = json.loads(arguments)
-            command = data.get("command", "").split()
-
-            is_pytest = (
-                command[:1] == ["pytest"]
-                or command[:3] == ["python", "-m", "pytest"]
-                or command[:3] == ["python3", "-m", "pytest"]
-            )
-
-            if (
-                not is_pytest
-                or "test_reflexion_repro.py" not in command
-            ):
-                raise ValueError(
-                    "Run pytest on test_reflexion_repro.py first."
+                    "Run pytest on test_reflexion_repro.py against the original code first."
                 )
 
         elif self._repro_stage == "repair":
-            data = json.loads(arguments)
-
-            if name == "write_file":
-                if data.get("path") != "test_reflexion_repro.py":
+            if name in ("write_file", "edit_file"):
+                if data.get("path") != REPRO_FILE:
                     raise ValueError(
-                        "During repair, only modify test_reflexion_repro.py."
+                        "During repair, only modify test_reflexion_repro.py (or inspect source files)."
                     )
-
             elif name == "run_command":
-                command = data.get("command", "").split()
-
-                is_pytest = (
-                    command[:1] == ["pytest"]
-                    or command[:3] == ["python", "-m", "pytest"]
-                    or command[:3] == ["python3", "-m", "pytest"]
-                )
-
-                if (
-                    not is_pytest
-                    or "test_reflexion_repro.py" not in command
-                ):
+                if not _is_repro_pytest_command(data.get("command", "")):
                     raise ValueError(
-                        "During repair, only rerun pytest on "
-                        "test_reflexion_repro.py."
+                        "During repair, only rerun pytest on test_reflexion_repro.py."
                     )
-
             else:
                 raise ValueError(
                     "Verify the reproduction test before modifying source code."
                 )
 
         return None
-        
-
 
     def after_tool_call(
         self, name: str, arguments: str, tool_result: Any
@@ -398,7 +434,7 @@ class ReflexionAgent(ExplicitReActAgent):
 
             if (
                 output.get("created") is True
-                and output.get("path") == "test_reflexion_repro.py"
+                and output.get("path") == REPRO_FILE
             ):
                 self._repro_stage = "baseline"
 
@@ -407,23 +443,8 @@ class ReflexionAgent(ExplicitReActAgent):
             exit_code = output.get("exit_code")
             command_output = output.get("output", "")
 
-            has_assertion_failure = (
-                "AssertionError" in command_output
-                or any(
-                    line.lstrip().startswith("E ")
-                    and "assert " in line
-                    for line in command_output.splitlines()
-                )
-            )
-
-            reproduction_failed = (
-                exit_code != 0
-                and "FAILED test_reflexion_repro.py::" in command_output
-                and has_assertion_failure
-            )
-
-            if reproduction_failed:
-                reproduction = self.tools.root / "test_reflexion_repro.py"
+            if exit_code != 0 and _is_valid_repro_failure(command_output):
+                reproduction = self.tools.root / REPRO_FILE
                 self._verified_repro_content = reproduction.read_bytes()
                 self._repro_stage = "verified"
             else:
@@ -459,6 +480,24 @@ class ReflexionAgent(ExplicitReActAgent):
 
         visible_history = "\n".join(history_parts)
 
+        if task.get("feedback") == "issue-only":
+            extra_guidance = (
+                "STRICT REQUIREMENTS FOR ISSUE-ONLY TASKS:\n"
+                "1. Inspect the relevant source files first so imports and function names are exact.\n"
+                "2. Create test_reflexion_repro.py in the repository root (outside tests/) with a "
+                "complete, executable pytest test derived from the bug report and visible source code.\n"
+                "3. Run pytest on test_reflexion_repro.py against the original code and confirm it fails.\n"
+                "4. Then make the smallest supported fix in src/ and rerun both test_reflexion_repro.py "
+                "and the project's test suite.\n"
+                "5. Never claim success without visible test evidence.\n\n"
+                "Explain what went wrong previously and provide the exact test code and ordered next actions."
+            )
+        else:
+            extra_guidance = (
+                "Focus on why the visible project checks failed, identify the root cause in src/, "
+                "and list the ordered next actions to fix and verify it."
+            )
+
         response = self.llm.chat(
             [
                 {
@@ -479,25 +518,7 @@ class ReflexionAgent(ExplicitReActAgent):
                         f"Visible test feedback:\n{feedback}\n\n"
                         f"Complete previous attempt history:\n{visible_history}\n\n"
                         "Prepare a specific action plan for the next attempt.\n\n"
-                        "STRICT REQUIREMENTS FOR ISSUE-ONLY TASKS:\n"
-                        "1. The FIRST tool call in the next attempt must be "
-                        "write_file creating test_reflexion_repro.py in the "
-                        "repository root, outside the tests directory.\n"
-                        "2. Include complete, executable pytest test code in "
-                        "your critique. Derive assertions only from the bug "
-                        "report and visible source evidence.\n"
-                        "3. The SECOND tool call must run that reproduction "
-                        "test using run_command.\n"
-                        "4. Do not list files, search code, read source files, "
-                        "or modify source before the reproduction test runs.\n"
-                        "5. Confirm that the reproduction fails on the original "
-                        "code before making any source changes.\n"
-                        "6. Then investigate only the relevant implementation "
-                        "and make the smallest supported fix.\n"
-                        "7. Rerun the reproduction test after the fix.\n"
-                        "8. Never claim success without visible test evidence.\n\n"
-                        "Explain what went wrong previously and provide the "
-                        "exact test code and ordered next actions."
+                        + extra_guidance
                     ),
                 },
             ],
@@ -566,23 +587,11 @@ class ReflexionAgent(ExplicitReActAgent):
                     "It must fail before the fix.\n" + baseline_output
                 )
 
-            has_assertion_failure = (
-                "AssertionError" in baseline_output
-                or any(
-                    line.lstrip().startswith("E ")
-                    and "assert " in line
-                    for line in baseline_output.splitlines()
-                )
-            )
-
-            if (
-                "FAILED test_reflexion_repro.py::" not in baseline_output
-                or not has_assertion_failure
-            ):
+            if not _is_valid_repro_failure(baseline_output):
                 return False, (
-                    "The reproduction test did not show a normal "
-                    "pytest assertion failure. Check for import, "
-                    "collection, or setup errors.\n"
+                    "The reproduction test did not show a valid "
+                    "pytest test failure (possible import, collection, "
+                    "or setup error).\n"
                     + baseline_output
                 )
             # Restore the agent's fix and test it again.
@@ -590,13 +599,20 @@ class ReflexionAgent(ExplicitReActAgent):
 
             fixed_passed, fixed_output = checks._pytest(
                 self.tools.root,
-                target="test_reflexion_repro.py",
+                target=REPRO_FILE,
             )
 
             if not fixed_passed:
                 return False, (
                     "The reproduction test failed after the fix.\n"
                     + fixed_output
+                )
+
+            project_passed, project_output = checks._pytest(self.tools.root)
+            if not project_passed:
+                return False, (
+                    "Existing project tests failed after the fix.\n"
+                    + project_output
                 )
 
             return True, (
@@ -710,6 +726,7 @@ class ReflexionAgent(ExplicitReActAgent):
                 self.system_prompt = attempt_system_prompt
 
                 self.tools.submitted = None
+                self.llm.log({"type": "attempt_start", "attempt": attempt_number})
                 result = super().run(task)
                 attempt_results.append(result)
 
@@ -742,7 +759,10 @@ class ReflexionAgent(ExplicitReActAgent):
         final_result.steps = sum(r.steps for r in attempt_results)
         final_result.tool_calls = sum(r.tool_calls for r in attempt_results)
         final_result.tool_errors = sum(r.tool_errors for r in attempt_results)
-        final_result.wall_clock_s = time.monotonic() - started
+        final_result.peak_context_tokens = max(
+            (r.peak_context_tokens for r in attempt_results), default=0
+        )
+        final_result.wall_clock_s = round(time.monotonic() - started, 2)
 
         final_result.prompt_tokens = self.llm.usage.prompt_tokens
         final_result.completion_tokens = self.llm.usage.completion_tokens

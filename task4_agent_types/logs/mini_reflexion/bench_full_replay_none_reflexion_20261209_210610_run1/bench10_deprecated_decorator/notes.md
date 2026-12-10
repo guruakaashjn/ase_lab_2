@@ -1,0 +1,1 @@
+The issue was identified in the decorator defined in 'src/lumen/util/deprecation.py'. It was causing transforms to return None instead of the expected records. Modified the decorator to return the result of the wrapped function. After this change, all tests passed successfully.

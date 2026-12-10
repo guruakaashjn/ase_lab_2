@@ -1,0 +1,27 @@
+{
+  "task_id": "bench10_deprecated_decorator",
+  "steps": 9,
+  "stop_reason": "submitted",
+  "submitted": "The deprecated decorator was modified to return the result of the wrapped function instead of None. All tests passed successfully after the change.",
+  "wall_clock_s": 20.65,
+  "peak_context_tokens": 4880,
+  "prompt_tokens": 26176,
+  "completion_tokens": 546,
+  "cached_prompt_tokens": 20608,
+  "calls": 9,
+  "cache_hits": 0,
+  "tool_calls": 9,
+  "tool_errors": 0,
+  "policy_stats": {},
+  "memory_stats": {},
+  "check": {
+    "success": true,
+    "hidden_ok": true,
+    "project_tests_ok": true,
+    "detail": "........................................................................ [ 80%]\n..................                                                       [100%]\n90 passed, 2 deselected in 0.05s\n"
+  },
+  "reflexion_attempts_used": 1,
+  "reflexion_successful_attempt": 1,
+  "reflexion_visible_feedback": "Visible checks PASSED.\n........................................................................ [ 80%]\n..................                                                       [100%]\n90 passed, 2 deselected in 0.10s\n",
+  "success": true
+}

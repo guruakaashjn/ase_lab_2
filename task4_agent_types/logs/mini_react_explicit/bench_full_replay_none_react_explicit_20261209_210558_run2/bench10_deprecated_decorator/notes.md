@@ -1,0 +1,1 @@
+All tests have passed successfully after removing the deprecated flatten_record function from the transform implementations. The transforms now correctly return records instead of None, resolving the original issue. The project checks are now fully operational without any current errors.

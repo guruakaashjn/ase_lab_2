@@ -1,0 +1,1 @@
+Fixed the issue by changing the key used to get the default stages from the config. Changed 'pipeline.default_stage' to 'pipeline.default_stages' to match the expected configuration.

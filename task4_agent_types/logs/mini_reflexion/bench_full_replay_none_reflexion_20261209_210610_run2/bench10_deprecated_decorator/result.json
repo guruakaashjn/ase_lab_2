@@ -1,0 +1,27 @@
+{
+  "task_id": "bench10_deprecated_decorator",
+  "steps": 30,
+  "stop_reason": "max_steps",
+  "submitted": null,
+  "wall_clock_s": 107.23,
+  "peak_context_tokens": 9415,
+  "prompt_tokens": 146863,
+  "completion_tokens": 5503,
+  "cached_prompt_tokens": 109184,
+  "calls": 32,
+  "cache_hits": 0,
+  "tool_calls": 30,
+  "tool_errors": 2,
+  "policy_stats": {},
+  "memory_stats": {},
+  "check": {
+    "success": false,
+    "hidden_ok": false,
+    "project_tests_ok": false,
+    "detail": "URES ===================================\n______________ test_deprecated_functions_still_return_their_value ______________\n\n    def test_deprecated_functions_still_return_their_value():\n>       assert coerce({\"a\": 1}) == {\"a\": \"1\"}\nE       AssertionError: assert None == {'a': '1'}\nE        +  where None = coerce({'a': 1})\n\ntests/hidden/test_bench10_deprecated_decorator.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED tests/hidden/test_bench10_deprecated_decorator.py::test_deprecated_functions_still_return_their_value\n1 failed in 0.01s\n"
+  },
+  "reflexion_attempts_used": 3,
+  "reflexion_successful_attempt": null,
+  "reflexion_visible_feedback": "Visible checks FAILED.\n/transforms/scale_value.py:24: AttributeError\n____________________ test_scale_value_rejects_missing_field ____________________\n\n    def test_scale_value_rejects_missing_field():\n        import pytest\n    \n        from lumen.core.errors import LumenError\n    \n        with pytest.raises(LumenError):\n>           ScaleValue().apply([{\"other\": 1}])\n\ntests/unit/test_scale_value.py:23: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <lumen.transforms.scale_value.ScaleValue object at 0x10bbfb4d0>\nrecords = [{'other': 1}]\n\n    def apply(self, records: list[dict]) -> list[dict]:\n        \"\"\"Applies the transform to every record.\"\"\"\n        out: list[dict] = []\n        for record in records:\n            record = flatten_record(record)\n>           value = record.get(self.field)\n                    ^^^^^^^^^^\nE           AttributeError: 'NoneType' object has no attribute 'get'\n\nsrc/lumen/transforms/scale_value.py:24: AttributeError\n=========================== short test summary info ============================\nFAILED tests/unit/test_clip_max_score.py::test_clip_max_score_applies - Attri...\nFAILED tests/unit/test_drop_field_value.py::test_drop_field_value_applies - A...\nFAILED tests/unit/test_offset_score.py::test_offset_score_applies - Attribute...\nFAILED tests/unit/test_scale_value.py::test_scale_value_applies - AttributeEr...\nFAILED tests/unit/test_scale_value.py::test_scale_value_rejects_missing_field\n5 failed, 85 passed, 2 deselected in 0.13s\n",
+  "success": false
+}

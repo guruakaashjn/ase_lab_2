@@ -1,0 +1,24 @@
+{
+  "task_id": "bench08_default_stages",
+  "steps": 7,
+  "stop_reason": "submitted",
+  "submitted": "Fixed the default stages retrieval in the Pipeline class; all tests passed after the change.",
+  "wall_clock_s": 26.81,
+  "peak_context_tokens": 5232,
+  "prompt_tokens": 19944,
+  "completion_tokens": 884,
+  "cached_prompt_tokens": 14464,
+  "calls": 7,
+  "cache_hits": 0,
+  "tool_calls": 7,
+  "tool_errors": 0,
+  "policy_stats": {},
+  "memory_stats": {},
+  "check": {
+    "success": true,
+    "hidden_ok": true,
+    "project_tests_ok": true,
+    "detail": "........................................................................ [ 80%]\n..................                                                       [100%]\n90 passed, 2 deselected in 0.09s\n"
+  },
+  "success": true
+}

@@ -1,0 +1,27 @@
+{
+  "task_id": "bench05_shared_errors",
+  "steps": 10,
+  "stop_reason": "submitted",
+  "submitted": "Fixed pipeline error leakage by moving `errors` from a class-level mutable list to a list initialized on each `Pipeline` instance. Added the required root-level reproduction test; it failed before the fix with another pipeline\u2019s error and passes afterward. `./run_checks.sh` passes: 90 passed, 2 deselected, lint clean.",
+  "wall_clock_s": 28.58,
+  "peak_context_tokens": 5573,
+  "prompt_tokens": 40284,
+  "completion_tokens": 1473,
+  "cached_prompt_tokens": 34955,
+  "calls": 10,
+  "cache_hits": 0,
+  "tool_calls": 13,
+  "tool_errors": 1,
+  "policy_stats": {},
+  "memory_stats": {},
+  "check": {
+    "success": true,
+    "hidden_ok": true,
+    "project_tests_ok": true,
+    "detail": "........................................................................ [ 80%]\n..................                                                       [100%]\n90 passed, 2 deselected in 0.12s\n"
+  },
+  "reflexion_attempts_used": 1,
+  "reflexion_successful_attempt": 1,
+  "reflexion_visible_feedback": "Visible checks PASSED.\nReproduction verified: it failed on the original code and passed after the fix.\n.                                                                        [100%]\n1 passed in 0.01s\n",
+  "success": true
+}
