@@ -1,0 +1,24 @@
+{
+  "task_id": "bench07_parse_loose",
+  "steps": 7,
+  "stop_reason": "submitted",
+  "submitted": "Fixed `parse_loose` in `src/lumen/util/dates.py` to pass the dotted date components in the correct month/day order. German-format dates such as `25.12.2026` now parse as expected. `bash run_checks.sh` passes: 90 tests passed and lint reported no problems.",
+  "wall_clock_s": 22.39,
+  "peak_context_tokens": 4160,
+  "prompt_tokens": 19098,
+  "completion_tokens": 610,
+  "cached_prompt_tokens": 14400,
+  "calls": 7,
+  "cache_hits": 0,
+  "tool_calls": 9,
+  "tool_errors": 0,
+  "policy_stats": {},
+  "memory_stats": {},
+  "check": {
+    "success": true,
+    "hidden_ok": true,
+    "project_tests_ok": true,
+    "detail": "........................................................................ [ 80%]\n..................                                                       [100%]\n90 passed, 2 deselected in 0.11s\n"
+  },
+  "success": true
+}

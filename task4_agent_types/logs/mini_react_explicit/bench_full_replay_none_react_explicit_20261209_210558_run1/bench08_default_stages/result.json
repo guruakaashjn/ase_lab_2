@@ -1,0 +1,24 @@
+{
+  "task_id": "bench08_default_stages",
+  "steps": 8,
+  "stop_reason": "submitted",
+  "submitted": "The default pipeline configuration was incorrectly using 'pipeline.default_stage', which has been changed to 'pipeline.default_stages' in the 'pipeline.py' implementation. All project checks have passed successfully after this change.",
+  "wall_clock_s": 15.75,
+  "peak_context_tokens": 4788,
+  "prompt_tokens": 23627,
+  "completion_tokens": 481,
+  "cached_prompt_tokens": 18176,
+  "calls": 8,
+  "cache_hits": 0,
+  "tool_calls": 8,
+  "tool_errors": 0,
+  "policy_stats": {},
+  "memory_stats": {},
+  "check": {
+    "success": true,
+    "hidden_ok": true,
+    "project_tests_ok": true,
+    "detail": "........................................................................ [ 80%]\n..................                                                       [100%]\n90 passed, 2 deselected in 0.10s\n"
+  },
+  "success": true
+}

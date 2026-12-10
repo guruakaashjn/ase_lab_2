@@ -1,0 +1,24 @@
+{
+  "task_id": "bench03_negative_amounts",
+  "steps": 9,
+  "stop_reason": "submitted",
+  "submitted": "Fixed `src/lumen/util/money.py`: `to_cents()` now applies a leading negative sign to the entire parsed amount, and `format_cents()` formats the absolute value before restoring the sign, preventing floor-division errors for refunds. Verified with `./run_checks.sh`: 90 passed, 2 deselected, lint clean.",
+  "wall_clock_s": 29.25,
+  "peak_context_tokens": 6060,
+  "prompt_tokens": 37808,
+  "completion_tokens": 2605,
+  "cached_prompt_tokens": 31096,
+  "calls": 9,
+  "cache_hits": 0,
+  "tool_calls": 14,
+  "tool_errors": 3,
+  "policy_stats": {},
+  "memory_stats": {},
+  "check": {
+    "success": true,
+    "hidden_ok": true,
+    "project_tests_ok": true,
+    "detail": "........................................................................ [ 80%]\n..................                                                       [100%]\n90 passed, 2 deselected in 0.11s\n"
+  },
+  "success": true
+}

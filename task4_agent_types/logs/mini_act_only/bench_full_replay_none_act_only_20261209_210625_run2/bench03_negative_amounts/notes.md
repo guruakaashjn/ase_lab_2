@@ -1,0 +1,1 @@
+Fixed the handling of negative amounts in money helpers by adjusting the minimum and maximum values in clip_min_amount and clip_max_amount to be non-negative.

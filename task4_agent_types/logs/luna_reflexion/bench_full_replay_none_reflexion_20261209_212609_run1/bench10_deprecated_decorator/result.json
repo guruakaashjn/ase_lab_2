@@ -1,0 +1,27 @@
+{
+  "task_id": "bench10_deprecated_decorator",
+  "steps": 7,
+  "stop_reason": "submitted",
+  "submitted": "Fixed `src/lumen/util/deprecation.py`: deprecated wrappers now return the wrapped function\u2019s result instead of discarding it and returning `None`. The deprecation warning behavior is unchanged.\n\nVerification: `./run_checks.sh` passed (90 tests passed, 2 deselected; lint reported 0 problems).",
+  "wall_clock_s": 15.29,
+  "peak_context_tokens": 6168,
+  "prompt_tokens": 28284,
+  "completion_tokens": 826,
+  "cached_prompt_tokens": 21544,
+  "calls": 7,
+  "cache_hits": 0,
+  "tool_calls": 12,
+  "tool_errors": 0,
+  "policy_stats": {},
+  "memory_stats": {},
+  "check": {
+    "success": true,
+    "hidden_ok": true,
+    "project_tests_ok": true,
+    "detail": "........................................................................ [ 80%]\n..................                                                       [100%]\n90 passed, 2 deselected in 0.06s\n"
+  },
+  "reflexion_attempts_used": 1,
+  "reflexion_successful_attempt": 1,
+  "reflexion_visible_feedback": "Visible checks PASSED.\n........................................................................ [ 80%]\n..................                                                       [100%]\n90 passed, 2 deselected in 0.12s\n",
+  "success": true
+}
