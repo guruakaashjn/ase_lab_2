@@ -12,11 +12,10 @@
 - Compare different policy metrices.
 
 ## Yashas Purushotama - 7393419
-- Task 4: Implemented custom ReAct and Reflexion agent loops for the mini-agent framework.
-- Added token-budget tracking and stopping logic to ensure the Reflexion agent stops when the configured total token budget is reached.
-- Handled edge cases such as empty attempts and budget exhaustion.
-- Tested both custom agents using the benchmark tasks and verified their behaviour under normal and low-token-budget conditions.
-- Debugged and validated the implementation using Python compilation and benchmark runs.
+- Task 4: Implemented `ExplicitReActAgent` (`react_explicit`), `ActOnlyAgent` (`act_only` ablation), and `ReflexionAgent` (`reflexion`) loops in `task4_agent_types/loops.py` (with AI coding assistance).
+- Added shared step/token budget enforcement (`max_total_tokens`), `attempt_start` logging for `cost_report.py`, and a grounded `issue-only` reproduction-test protocol (`test_reflexion_repro.py`) without using hidden tests.
+- Ran and verified the full 10-task × 2-run `bench` evaluations (`--cache-mode off`) on both `openai.gpt-4o-mini` and `openai.gpt-6-luna`, and generated the Task 4 cost report (`task4_agent_types/results/cost_report/`).
+- Analysed attempt-2/3 self-correction vs. step-budget exhaustion, run-to-run noise, weak-test-suite selection, and two-axes placement, and prepared/presented the Task 4 and Conclusion sections of the video.
 
 ## Sai Dheeraj Reddy Banda -7399879
 
