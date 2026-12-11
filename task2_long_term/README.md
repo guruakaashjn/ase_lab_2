@@ -87,7 +87,7 @@ Total cost of the evaluation: 0.146 USD (gateway `cost_usd` from the logs, agent
 `learning_curve.csv` / `learning_curve.png`. Tasks 1-3 and 5-6 succeed in every run of every configuration with
 the mitigation; seq4 fails in all 10 runs. Steps per task stay between 7.5 and 13 for all configurations: we see
 **no learning effect on steps or tokens** that is larger than the run-to-run noise. Memory costs instead of saving:
-M1 +28 % and M2 +40 % cost per run compared to M0 (extraction call per task; M2 also one router call per fact).
+M1 +16 % and M2 +40 % cost per run compared to M0 (extraction call per task; M2 also one router call per fact).
 
 ### Memory size and share of the context
 
